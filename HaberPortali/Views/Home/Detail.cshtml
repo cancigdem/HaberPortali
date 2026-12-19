@@ -1,0 +1,118 @@
+@model NewsDetailModel
+@{
+    ViewData["Title"] = Model.News.Title;
+    var paragraphs = Model.News.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<article class="article">
+    <nav aria-label="Sayfa yolu">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a asp-action="Category" asp-route-id="@Model.News.CategoryId">@Model.News.CategoryName</a></li>
+        </ol>
+    </nav>
+
+    <header>
+        @if (Model.News.IsBreaking)
+        {
+            <span class="tag tag-breaking tag-inline">Son Dakika</span>
+        }
+        <h1>@Model.News.Title</h1>
+        <p class="article-summary">@Model.News.Summary</p>
+        <time datetime="@Model.News.Created.ToString("s")">@Model.News.Created.ToString("d MMMM yyyy, HH:mm")</time>
+    </header>
+
+    <img class="article-image" src="@Model.News.ImageUrl" alt="" />
+
+    <div class="article-body">
+        @foreach (var paragraph in paragraphs)
+        {
+            <p>@paragraph</p>
+        }
+    </div>
+
+    <section class="comments" aria-labelledby="comments-title">
+        <h2 id="comments-title">Yorumlar <span class="comment-count">(@Model.Comments.Count)</span></h2>
+
+        @if (Model.Comments.Count == 0)
+        {
+            <p class="comments-empty">Bu habere henüz yorum yapılmadı.</p>
+        }
+        @foreach (var comment in Model.Comments)
+        {
+            <div class="comment">
+                <div class="comment-meta">
+                    <strong>@comment.UserFullName</strong>
+                    <time datetime="@comment.Created.ToString("s")">@comment.Created.ToString("d MMMM yyyy, HH:mm")</time>
+                </div>
+                <p>@comment.Text</p>
+            </div>
+        }
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form id="comment-form" class="comment-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="NewsId" value="@Model.News.Id" />
+                <label for="comment-text" class="form-label">Yorumunuz</label>
+                <textarea id="comment-text" name="Text" class="form-control" rows="3" maxlength="1000" required></textarea>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">Yorumlar yönetici onayından sonra yayınlanır.</small>
+                    <button type="submit" class="btn btn-brand">Yorum Gönder</button>
+                </div>
+                <div id="comment-result" class="mt-2" role="status"></div>
+            </form>
+        }
+        else
+        {
+            <p class="comment-login">
+                Yorum yapmak için <a asp-action="Login" asp-route-returnUrl="@Context.Request.Path">oturum açın</a>
+                veya <a asp-action="Register">üye olun</a>.
+            </p>
+        }
+    </section>
+</article>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="mt-5" aria-labelledby="related-title">
+        <div class="section-head">
+            <h2 id="related-title">Benzer Haberler</h2>
+        </div>
+        <div class="news-grid news-grid-3">
+            @foreach (var item in Model.Related)
+            {
+                <partial name="_NewsCard" model="item" />
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        $("#comment-form").on("submit", function (e) {
+            e.preventDefault();
+            var form = $(this);
+            var button = form.find("button[type=submit]").prop("disabled", true);
+
+            $.ajax({
+                url: "@Url.Action("AddCommentAjax", "Home")",
+                type: "POST",
+                data: form.serialize(),
+                success: function (result) {
+                    var css = result.status ? "alert alert-success" : "alert alert-danger";
+                    $("#comment-result").removeClass().addClass(css).text(result.message);
+                    if (result.status) {
+                        $("#comment-text").val("");
+                    }
+                },
+                error: function () {
+                    $("#comment-result").removeClass().addClass("alert alert-danger").text("Yorum gönderilemedi. Lütfen tekrar deneyiniz.");
+                },
+                complete: function () {
+                    button.prop("disabled", false);
+                }
+            });
+        });
+    </script>
+}

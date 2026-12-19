@@ -1,0 +1,53 @@
+@model List<UserRoleModel>
+@{
+    ViewData["Title"] = "Yetki Yönetimi";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h2 class="h6 m-0 font-weight-bold text-primary">@ViewData["FullName"] (@ViewData["UserName"]) kullanıcısının yetkileri</h2>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Rol</th><th>Durum</th><th class="text-right">İşlem</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.RoleName</td>
+                        <td>
+                            @if (item.IsInRole)
+                            {
+                                <span class="badge badge-success">Yetkili</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">Yetkisiz</span>
+                            }
+                        </td>
+                        <td class="text-right">
+                            <form asp-action="@(item.IsInRole ? "UserRoleDelete" : "UserRoleAdd")" method="post" class="d-inline">
+                                <input type="hidden" name="userId" value="@item.UserId" />
+                                <input type="hidden" name="roleId" value="@item.RoleId" />
+                                @if (item.IsInRole)
+                                {
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Yetkiyi Kaldır</button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-outline-success btn-sm">Yetki Ver</button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="small text-gray-600 mb-0">Yetki değişikliği, kullanıcı bir sonraki oturum açışında geçerli olur.</p>
+    </div>
+    <div class="card-footer">
+        <a class="btn btn-secondary btn-sm" asp-action="Index">Kullanıcı Listesine Dön</a>
+    </div>
+</div>

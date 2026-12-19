@@ -1,0 +1,54 @@
+@model UserModel
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form asp-action="Update" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+                    <input type="hidden" asp-for="Id" />
+                    <div class="form-group">
+                        <label asp-for="UserName"></label>
+                        <input asp-for="UserName" class="form-control" autocomplete="off" />
+                        <span class="text-danger small" asp-validation-for="UserName"></span>
+                        <small class="form-text text-muted">Türkçe karakter ve boşluk kullanmayınız.</small>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="FullName"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span class="text-danger small" asp-validation-for="FullName"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" class="form-control" type="email" />
+                        <span class="text-danger small" asp-validation-for="Email"></span>
+                    </div>
+                    <hr />
+                    <h3 class="h6 font-weight-bold text-gray-800">Parola Sıfırla</h3>
+                    <p class="small text-gray-600">Parolayı değiştirmek istemiyorsanız bu alanları boş bırakınız. Yeni parola kaydedilince hesabın giriş kilidi de kaldırılır.</p>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="NewPassword"></label>
+                            <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                            <span class="text-danger small" asp-validation-for="NewPassword"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="NewPasswordConfirm"></label>
+                            <input asp-for="NewPasswordConfirm" class="form-control" autocomplete="new-password" />
+                            <span class="text-danger small" asp-validation-for="NewPasswordConfirm"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a class="btn btn-secondary" asp-action="Index">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

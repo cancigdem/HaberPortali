@@ -1,0 +1,18 @@
+@model NewsModel
+<article class="news-card">
+    <a class="news-card-link" asp-controller="Home" asp-action="Detail" asp-route-id="@Model.Id">
+        <div class="news-card-image">
+            <img src="@Model.ImageUrl" alt="" loading="lazy" />
+            @if (Model.IsBreaking)
+            {
+                <span class="tag tag-breaking">Son Dakika</span>
+            }
+        </div>
+        <div class="news-card-body">
+            <span class="eyebrow">@Model.CategoryName</span>
+            <h3>@Model.Title</h3>
+            <p>@Model.Summary</p>
+            <time datetime="@Model.Created.ToString("s")">@Model.Created.ToString("d MMMM yyyy, HH:mm")</time>
+        </div>
+    </a>
+</article>

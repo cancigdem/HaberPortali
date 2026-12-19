@@ -1,0 +1,17 @@
+@model CommentModel
+@{
+    ViewData["Title"] = "Yorum Sil";
+}
+
+<div class="card shadow mb-4 border-left-danger">
+    <div class="card-body">
+        <p class="mb-1"><strong>@Model.UserFullName</strong> (@Model.UserName) · @Model.Created.ToString("dd.MM.yyyy HH:mm")</p>
+        <p class="text-gray-600 small mb-2">Haber: @Model.NewsTitle</p>
+        <blockquote class="border-left pl-3 mb-3">@Model.Text</blockquote>
+        <p class="mb-3">Bu yorumu silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Sil</button>
+            <a class="btn btn-secondary" asp-action="Index">Vazgeç</a>
+        </form>
+    </div>
+</div>

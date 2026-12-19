@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>@ViewData["Title"] - Haber Paneli</title>
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" />
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet" />
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body id="page-top">
+    <div id="wrapper">
+        <partial name="_SideNav" />
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3" aria-label="Menüyü aç">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <h1 class="h5 mb-0 text-gray-800">@ViewData["Title"]</h1>
+                    <ul class="navbar-nav ml-auto align-items-center">
+                        <li class="nav-item mr-3 d-none d-sm-block">
+                            <a class="text-gray-600 small" asp-controller="Admin" asp-action="Account" title="Hesap Ayarlarım">
+                                <i class="fas fa-user fa-sm"></i> @User.Identity?.Name
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form asp-controller="Home" asp-action="Logout" method="post" class="mb-0">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-sign-out-alt fa-sm"></i> Oturumu Kapat
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Haber Portalı - İnternet Programcılığı 1 Final Projesi</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/sbadmin/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @await Component.InvokeAsync("Notyf")
+</body>
+</html>

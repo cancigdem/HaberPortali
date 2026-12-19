@@ -1,0 +1,152 @@
+@model DashboardModel
+@{
+    ViewData["Title"] = "Panel";
+}
+
+<div class="d-flex justify-content-end mb-2">
+    <span id="hub-status" class="badge badge-secondary" data-state="connecting">Canlı bağlantı kuruluyor...</span>
+</div>
+
+<div class="row">
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Toplam Haber</div>
+                <div id="stat-total" class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalNews</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Yayında</div>
+                <div id="stat-active" class="h5 mb-0 font-weight-bold text-gray-800">@Model.ActiveNews</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Son Dakika</div>
+                <div id="stat-breaking" class="h5 mb-0 font-weight-bold text-gray-800">@Model.BreakingNews</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Kategori</div>
+                <div id="stat-categories" class="h5 mb-0 font-weight-bold text-gray-800">@Model.CategoryCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Kullanıcı</div>
+                <div id="stat-users" class="h5 mb-0 font-weight-bold text-gray-800">@Model.UserCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+        <div class="card border-left-secondary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">
+                    <a class="text-secondary" asp-controller="Comment" asp-action="Index">Onay Bekleyen Yorum</a>
+                </div>
+                <div id="stat-comments" class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingComments</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 m-0 font-weight-bold text-primary">Son Eklenen Haberler</h2>
+                <a class="btn btn-primary btn-sm" asp-controller="News" asp-action="Add"><i class="fas fa-plus fa-sm"></i> Haber Ekle</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr><th>Başlık</th><th>Kategori</th><th>Tarih</th><th></th></tr>
+                        </thead>
+                        <tbody id="latest-news">
+                            @foreach (var item in Model.Latest)
+                            {
+                                <tr>
+                                    <td>@item.Title</td>
+                                    <td>@item.CategoryName</td>
+                                    <td class="text-nowrap">@item.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="text-right"><a class="btn btn-outline-primary btn-sm" asp-controller="News" asp-action="Update" asp-route-id="@item.Id">Düzenle</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h2 class="h6 m-0 font-weight-bold text-primary"><i class="fas fa-bolt fa-sm"></i> Canlı Bildirimler</h2>
+            </div>
+            <ul id="activity-feed" class="list-group list-group-flush activity-feed">
+                <li class="list-group-item text-gray-500 small activity-empty">
+                    Başka bir sekmede veya başka bir yöneticinin yaptığı işlemler burada anlık görünür.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script>
+        var connection = new signalR.HubConnectionBuilder()
+            .withUrl("/general-hub")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("onDashboardUpdate", function (data) {
+            $("#stat-total").text(data.totalNews);
+            $("#stat-active").text(data.activeNews);
+            $("#stat-breaking").text(data.breakingNews);
+            $("#stat-categories").text(data.categoryCount);
+            $("#stat-users").text(data.userCount);
+            $("#stat-comments").text(data.pendingComments);
+
+            var tbody = $("#latest-news").empty();
+            data.latest.forEach(function (n) {
+                var row = $("<tr>");
+                row.append($("<td>").text(n.title));
+                row.append($("<td>").text(n.categoryName || ""));
+                row.append($("<td class='text-nowrap'>").text(n.created));
+                row.append($("<td class='text-right'>").append(
+                    $("<a class='btn btn-outline-primary btn-sm'>").attr("href", "/News/Update/" + n.id).text("Düzenle")));
+                tbody.append(row);
+            });
+
+            $("#activity-feed .activity-empty").remove();
+            var item = $("<li class='list-group-item small'>")
+                .append($("<span class='text-gray-500 mr-2'>").text(data.time))
+                .append($("<span>").text(data.message));
+            $("#activity-feed").prepend(item);
+            $("#activity-feed li").slice(8).remove();
+        });
+
+        function setStatus(state, text, css) {
+            $("#hub-status").attr("data-state", state).removeClass().addClass("badge " + css).text(text);
+        }
+        connection.onreconnecting(function () { setStatus("reconnecting", "Yeniden bağlanıyor...", "badge-warning"); });
+        connection.onreconnected(function () { setStatus("connected", "Canlı bağlantı açık", "badge-success"); });
+        connection.onclose(function () { setStatus("closed", "Canlı bağlantı kapalı", "badge-danger"); });
+
+        connection.start()
+            .then(function () { setStatus("connected", "Canlı bağlantı açık", "badge-success"); })
+            .catch(function () { setStatus("closed", "Canlı bağlantı kurulamadı", "badge-danger"); });
+    </script>
+}

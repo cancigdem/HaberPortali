@@ -1,0 +1,69 @@
+@model ProfileModel
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="page-head">
+    <h1>Profilim</h1>
+    <p>Üyelik bilgilerinizi buradan güncelleyebilirsiniz.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form asp-action="Profile" method="post" class="profile-form">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label"></label>
+                <input asp-for="UserName" class="form-control" autocomplete="username" />
+                <span asp-validation-for="UserName" class="text-danger small"></span>
+                <div class="form-text">Türkçe karakter ve boşluk kullanmayınız.</div>
+                <div class="form-text">
+                    Yetkiniz:
+                    @foreach (var role in Model.Roles)
+                    {
+                        <span class="badge bg-secondary">@role</span>
+                    }
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <fieldset class="mb-4">
+                <legend class="h5">Parola Değiştir</legend>
+                <p class="form-text mt-0">Parolanızı değiştirmek istemiyorsanız bu alanları boş bırakınız.</p>
+                <div class="mb-3">
+                    <label asp-for="CurrentPassword" class="form-label"></label>
+                    <input asp-for="CurrentPassword" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="NewPassword" class="form-label"></label>
+                        <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="NewPasswordConfirm" class="form-label"></label>
+                        <input asp-for="NewPasswordConfirm" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="NewPasswordConfirm" class="text-danger small"></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-brand">Kaydet</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

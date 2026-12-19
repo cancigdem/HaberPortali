@@ -1,0 +1,90 @@
+@model HomeModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var main = Model.Headlines.FirstOrDefault();
+    var others = Model.Headlines.Skip(1).ToList();
+}
+
+<h1 class="visually-hidden">Haber Portalı ana sayfa</h1>
+
+@if (main == null)
+{
+    <div class="empty-state">Henüz yayınlanmış haber bulunmuyor.</div>
+}
+else
+{
+    <section class="hero" aria-label="Manşet haberler">
+        <a class="hero-main" asp-action="Detail" asp-route-id="@main.Id">
+            <img src="@main.ImageUrl" alt="" />
+            <div class="hero-caption">
+                <span class="eyebrow eyebrow-light">@main.CategoryName</span>
+                <h2>@main.Title</h2>
+                <p>@main.Summary</p>
+            </div>
+        </a>
+        <div class="hero-side">
+            @foreach (var item in others)
+            {
+                <a class="hero-item" asp-action="Detail" asp-route-id="@item.Id">
+                    <img src="@item.ImageUrl" alt="" />
+                    <div>
+                        <span class="eyebrow">@item.CategoryName</span>
+                        <h3>@item.Title</h3>
+                    </div>
+                </a>
+            }
+        </div>
+    </section>
+
+    <div class="row g-4 mt-1">
+        <section class="col-lg-8" aria-labelledby="latest-title">
+            <div class="section-head">
+                <h2 id="latest-title">Son Haberler</h2>
+            </div>
+            <div class="news-grid news-grid-2">
+                @foreach (var item in Model.Latest)
+                {
+                    <partial name="_NewsCard" model="item" />
+                }
+            </div>
+        </section>
+
+        <aside class="col-lg-4" aria-labelledby="breaking-title">
+            <div class="breaking-panel">
+                <div class="section-head">
+                    <h2 id="breaking-title"><span class="live-dot"></span>Son Dakika</h2>
+                    <a asp-action="Breaking">Tümü</a>
+                </div>
+                @if (Model.Breaking.Count == 0)
+                {
+                    <p class="text-muted mb-0">Şu anda son dakika haberi bulunmuyor.</p>
+                }
+                <ol class="breaking-list">
+                    @foreach (var item in Model.Breaking)
+                    {
+                        <li>
+                            <time datetime="@item.Created.ToString("s")">@item.Created.ToString("HH:mm")</time>
+                            <a asp-action="Detail" asp-route-id="@item.Id">@item.Title</a>
+                        </li>
+                    }
+                </ol>
+            </div>
+        </aside>
+    </div>
+
+    @foreach (var group in Model.Sections)
+    {
+        <section class="mt-5" aria-label="@group.CategoryName">
+            <div class="section-head">
+                <h2>@group.CategoryName</h2>
+                <a asp-action="Category" asp-route-id="@group.CategoryId">Tümünü gör</a>
+            </div>
+            <div class="news-grid news-grid-3">
+                @foreach (var item in group.News)
+                {
+                    <partial name="_NewsCard" model="item" />
+                }
+            </div>
+        </section>
+    }
+}

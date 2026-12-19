@@ -1,0 +1,28 @@
+@model ErrorViewModel
+@{
+    Layout = null;
+    var isNotFound = Model.StatusCode == 404;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(isNotFound ? "Sayfa Bulunamadı" : "Hata") - Haber Portalı</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="container py-5">
+        <div class="empty-state">
+            <h1 class="h3">@(isNotFound ? "Aradığınız sayfa bulunamadı" : "Bir hata oluştu")</h1>
+            <p>@(isNotFound ? "Haber kaldırılmış veya adres yanlış yazılmış olabilir." : "İsteğiniz işlenirken bir sorun oluştu. Lütfen tekrar deneyiniz.")</p>
+            @if (!isNotFound && !string.IsNullOrEmpty(Model.RequestId))
+            {
+                <p class="small text-muted">İstek kodu: <code>@Model.RequestId</code></p>
+            }
+            <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Ana Sayfaya Dön</a>
+        </div>
+    </main>
+</body>
+</html>

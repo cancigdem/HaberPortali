@@ -1,0 +1,25 @@
+@model NewsListModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="page-head">
+    <h1>@Model.Title</h1>
+    @if (!string.IsNullOrEmpty(Model.Subtitle))
+    {
+        <p>@Model.Subtitle</p>
+    }
+</div>
+
+@if (Model.News.Count == 0)
+{
+    <div class="empty-state">@Model.EmptyMessage</div>
+}
+else
+{
+    <div class="news-grid news-grid-3">
+        @foreach (var item in Model.News)
+        {
+            <partial name="_NewsCard" model="item" />
+        }
+    </div>
+}
